@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Christmas Beach Bash — Sleigh the Stage</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header class="game-header">
+    <div class="game-brand">
+      <h1><span class="visually-hidden">Christmas Beach Bash</span><canvas id="gameLogo" width="119" height="7" aria-hidden="true"></canvas></h1>
+      <p><span class="visually-hidden">Sleigh the Stage</span><canvas id="gameSubtitle" width="95" height="7" aria-hidden="true"></canvas></p>
+    </div>
+    <span id="mapName" class="subtitle">Holly Shore</span>
+    <button id="restart" type="button">New game</button>
+  </header>
+  <main>
+    <div id="layout">
+      <div class="playfield">
+        <div id="game">
+          <canvas id="screen" tabindex="0" aria-label="Town map. Use arrow keys or WASD to drive."></canvas>
+          <button id="snowmanPrompt" type="button" hidden>Do you want to build a snowman?</button>
+          <section id="interior" hidden>
+            <div class="scene-header">
+              <strong id="shopTitle"></strong>
+              <canvas id="sandcastleLogo" width="119" height="7" aria-hidden="true"></canvas>
+              <div class="scene-actions">
+                <button id="jukebox" hidden>Play jukebox ♫</button>
+                <button id="concertMusic" hidden>Play concert music ♫</button>
+                <button id="leave">Return to van</button>
+              </div>
+            </div>
+            <div id="jukeboxUnlock" aria-hidden="true"></div>
+            <canvas id="room" width="384" height="176"></canvas>
+            <div id="discovery" aria-hidden="true"></div>
+            <div class="dialogue-box">
+              <strong id="speaker"></strong>
+              <p id="dialogue" aria-hidden="true"></p>
+              <p id="dialogueAnnouncement" class="visually-hidden" role="status"></p>
+            </div>
+          </section>
+        </div>
+        <div id="controls" aria-label="Game controls">
+          <button data-dir="left" aria-label="Drive left">←</button>
+          <button data-dir="up" aria-label="Drive up">↑</button>
+          <button data-dir="down" aria-label="Drive down">↓</button>
+          <button data-dir="right" aria-label="Drive right">→</button>
+          <button id="visit">Investigate</button>
+          <button id="horn">Festive horn</button>
+          <p id="near"></p>
+          <a class="mobile-progress-link" href="#progress">Checklist &amp; clues ↓</a>
+        </div>
+      </div>
+      <aside id="progress" aria-label="Progress and clues">
+        <strong id="status"></strong>
+        <p id="message"></p>
+        <ul id="checklist"></ul>
+        <p class="finish-directions">Found all seven? Take the bottom road east, then turn north to the Sandcastle.</p>
+        <button id="hint">Extra hint</button>
+        <button id="music" hidden>Play jukebox ♫</button>
+        <details open>
+          <summary>Clue notebook</summary>
+          <div id="clues"></div>
+          <p id="emptyNotebook" hidden>Talk to shopkeepers to collect clues.</p>
+          <h4 id="conversationTitle" hidden>Collected clues</h4>
+          <div id="notes"></div>
+        </details>
+      </aside>
+    </div>
+  </main>
+  <dialog id="intro" aria-labelledby="introTitle">
+    <div class="intro-banner">
+      <div class="intro-title">
+        <h2 id="introTitle"><span class="visually-hidden">Christmas Beach Bash</span><canvas id="titleLogo" width="119" height="7" aria-hidden="true"></canvas></h2>
+        <p><span class="visually-hidden">Sleigh the Stage</span><canvas id="titleSubtitle" width="95" height="7" aria-hidden="true"></canvas></p>
+      </div>
+    </div>
+    <form id="startForm">
+      <div class="intro-menu">
+        <canvas id="introVan" width="176" height="100" aria-hidden="true"></canvas>
+        <fieldset>
+          <legend>Select difficulty</legend>
+          <div class="difficulty-options">
+            <label>
+              <input type="radio" name="difficulty" value="easy">
+              <span><strong class="mode-name">Beach Bum</strong><canvas id="modeEasy" width="77" height="7" aria-hidden="true"></canvas><small>No timer / Shop locations / ∞ hints</small></span>
+            </label>
+            <label>
+              <input type="radio" name="difficulty" value="normal" checked>
+              <span><strong class="mode-name">Punk Rocker</strong><canvas id="modeNormal" width="77" height="7" aria-hidden="true"></canvas><small>15 min / Shopkeeper clues / 3 hints</small></span>
+            </label>
+            <label>
+              <input type="radio" name="difficulty" value="hard">
+              <span><strong class="mode-name">Hardcore Punk</strong><canvas id="modeHard" width="77" height="7" aria-hidden="true"></canvas><small>10 min / District riddles / 1 hint</small></span>
+            </label>
+          </div>
+        </fieldset>
+        <canvas id="introHunt" width="384" height="176" aria-hidden="true"></canvas>
+      </div>
+      <div class="intro-guide">
+        <section aria-labelledby="rulesTitle">
+          <h3 id="rulesTitle">Mission</h3>
+          <p>Find Jingle, Riff, Crash, and 4 pieces of gear. Check the notebook on Beach Bum. Talk to shopkeepers on harder modes.</p>
+          <p>Got all 7? Head to the Christmas Sandcastle for the show. The clock stops inside shops.</p>
+        </section>
+        <section aria-labelledby="controlsTitle">
+          <h3 id="controlsTitle">Controls</h3>
+          <dl>
+            <div><dt><kbd>↑ ↓ ← →</kbd> or <kbd>WASD</kbd></dt><dd>Drive</dd></div>
+            <div><dt><kbd>E</kbd></dt><dd>Enter / Start concert</dd></div>
+            <div><dt><kbd>H</kbd></dt><dd>Honk</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Exit shop</dd></div>
+          </dl>
+          <p>Focus the map to drive. Touch players can use the on-screen controls.</p>
+        </section>
+      </div>
+    </form>
+    <div class="intro-actions">
+      <span id="buildVersion"></span>
+      <button id="resume" type="button" hidden>Resume game</button>
+      <button id="startGame" type="submit" form="startForm">Start game</button>
+    </div>
+  </dialog>
+  <dialog id="snowballGame" aria-labelledby="snowballTitle">
+    <header class="snowball-header">
+      <h2 id="snowballTitle">Snowball Rally</h2>
+      <button id="snowballExit" type="button">Back to town</button>
+    </header>
+    <canvas id="snowballCourt" width="480" height="270" tabindex="0" aria-label="Snowball paddle game. Use up and down arrows or W and S."></canvas>
+    <div class="snowball-controls">
+      <p id="snowballStatus" role="status"></p>
+      <button id="snowballPlay" type="button">Serve</button>
+    </div>
+    <p class="snowball-help">First to 5 wins. Use ↑ ↓ or W / S, or slide your finger or pointer across the court.</p>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
