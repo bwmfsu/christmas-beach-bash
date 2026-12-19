@@ -1,61 +1,62 @@
-# Christmas Beach Bash
+# 🎄 Christmas Beach Bash
 
-**Sleigh the Stage**
+### Sleigh the Stage
 
-[Play Christmas Beach Bash on itch.io](https://nofxpx182.itch.io/christmas-beach-bash)
+**[▶ Play in your browser on itch.io](https://nofxpx182.itch.io/christmas-beach-bash)**
 
-Santa’s beach concert is about to start, but the band and its gear have gone missing. Drive the van around town, talk to shopkeepers, and find all seven before heading to the Christmas Sandcastle. Christmas Beach has ten map layouts.
+*100% vibe coded with Codex and ChatGPT.*
 
-- Holly Shore
-- Candy Cane Cove
-- Mistletoe Marina
-- Tinsel Point
-- Peppermint Pier
-- Sugarplum Sands
-- Jingle Jetty
-- Gingerbread Bay
-- Snowglobe Sound
-- Sleigh Bell Key
-
- New Game picks a different layout and shuffles the hiding places.
+Santa’s beach concert is about to start, but the band and its gear have gone missing. Drive the van around town, talk to shopkeepers, and find **all seven** before heading to the Christmas Sandcastle.
 
 ## How to play
 
-- **Arrow keys or WASD** drive the van. Click or Tab into the map to give it keyboard focus.
-- **E** investigates a shop or starts the concert at the Sandcastle. **Esc** returns you to the van.
-- **H** sounds Santa’s horn. Touch screens also have on-screen controls.
-- **Beach Bum** lists exact hiding places with no timer. **Punk Rocker** and **Hardcore Punk** have time limits and add clues to the notebook as you earn them.
+Click or Tab into the map to use the keyboard. On a touchscreen, use the on-screen controls.
 
-## After you find all seven
+| Input | Action |
+| --- | --- |
+| Arrow keys or `W` `A` `S` `D` | Drive the van |
+| `E` | Investigate a shop or start the concert |
+| `Esc` | Return to the van |
+| `H` | Honk Santa’s horn |
 
-Once the checklist shows **7/7**, drive south to the bottom road, follow it east along the beach, and turn north at the road to the **Christmas Sandcastle**. Pull up to the entrance and press **E** or tap **Start concert** to kick off the finale.
+**Beach Bum** shows exact hiding places and has no timer. **Punk Rocker** and **Hardcore Punk** have time limits and add clues to the notebook as you earn them.
 
-## Easter eggs
+> **Found all seven?** Drive to the bottom road, follow it east along the beach, and turn north toward the **Christmas Sandcastle**. Pull up to the entrance and press **E** or tap **Start concert**.
+
+### The 10 maps
+
+**New Game** picks a different layout and shuffles the hiding places.
+
+| | |
+| --- | --- |
+| Holly Shore | Sugarplum Sands |
+| Candy Cane Cove | Jingle Jetty |
+| Mistletoe Marina | Gingerbread Bay |
+| Tinsel Point | Snowglobe Sound |
+| Peppermint Pier | Sleigh Bell Key |
 
 <details>
-<summary>Reveal the two Easter eggs</summary>
+<summary><strong>🥚 Easter eggs (spoilers)</strong></summary>
 
 - **Tiki Cafe jukebox.** Your fourth find unlocks it and shows a notice in the shop where you made the discovery. Visit Tiki Cafe and choose **Play jukebox** to hear “The Christmas Ukulele.”
-- **Snowball Rally.** Every new game hides exactly one scene of kids building a snowman in a grassy area. Click or tap the scene, then select **Do you want to build a snowman?** to play a holiday paddle game against Elsa or Anna. The opponent alternates each match. Use **↑/↓**, **W/S**, or move your pointer or finger over the court. First to five wins. Select **Back to town** to resume the main game.
+- **Snowball Rally.** Every new game hides exactly one group of kids building a snowman in a grassy area. Click or tap the scene, then select **Do you want to build a snowman?** Play a holiday paddle game against Elsa or Anna, who alternate each match. Use **↑/↓**, **W/S**, or move your pointer or finger over the court. First to five wins. Select **Back to town** to resume the main game.
 
 </details>
 
 ## How it was built
 
-The game was built in TypeScript with Excalibur.js 0.30.3 and bundled with Vite. The van, town, shop interiors, and concert are drawn in code on canvases. The splash screen, clue notebook, menus, and typewriter dialogue use HTML and CSS alongside the game canvas.
-
-### Excalibur.js in the game
+The project grew through prompts and playtesting feedback in Codex and ChatGPT, from the first playable prototype to the itch.io release. It uses **TypeScript**, **Excalibur.js 0.30.3**, and **Vite**.
 
 | Excalibur feature | How the game uses it |
 | --- | --- |
-| `Engine` | Runs the game loop and renders the driving view to the main canvas with antialiasing turned off for crisp pixel art. |
-| `Actor` and `Canvas` graphics | Draw the town and van as separate actors. The van renders above the map. Cached graphics redraw when a new town is generated or when the van's lights or cargo change. |
-| Scene camera | Follows the van, stays inside the map bounds, and zooms in on narrow screens. |
-| `preupdate` and `ex.vec()` | Update movement using elapsed time, check nearby shops, and tick the countdown. Driving uses browser keyboard and touch input, with road limits checked in the game's own code. |
+| `Engine` | Runs the game loop and renders the driving view with antialiasing turned off for crisp pixel art. |
+| `Actor` and `Canvas` graphics | Draw the town and van as separate actors. Cached graphics redraw when a new town is generated or the van’s lights or cargo change. |
+| Scene camera | Follows the van, stays within the map, and zooms in on narrow screens. |
+| `preupdate` and `ex.vec()` | Use elapsed time to move the van, check nearby shops, and update the countdown. Game code handles browser keyboard and touch input and checks road boundaries. |
 
-Shop cutscenes and the finale use a separate browser canvas inside an HTML overlay. Music plays through the browser’s audio element, and the discovery chime is generated with Web Audio.
+The pixel art is drawn in code. Shop cutscenes and the finale use a separate browser canvas, while the splash screen, notebook, menus, and typewriter dialogue use HTML and CSS. Music plays through the browser’s audio element, and Web Audio generates the discovery chime.
 
-## Run locally
+## Run or build locally
 
 With Node.js 20 or later, run these commands from the project folder.
 
@@ -64,18 +65,23 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Run `npm run build` for a production build.
+Open the local URL Vite prints. Use `npm run build` for a production build.
 
-## Build an itch.io release
+### Package for itch.io
 
-Run `npm run release:itch` on macOS or Linux with `zip` and `unzip` installed. Each release increments the patch version in `package.json` and `package-lock.json`, then creates a new versioned ZIP in `releases/`. To save it elsewhere, run `npm run release:itch -- /path/to/output`. Commit the version files when you record the release in Git.
+On macOS or Linux with `zip` and `unzip` installed, run:
 
-## Audio credits
+```bash
+npm run release:itch
+```
 
-The van horn uses [Santa Ho Ho Ho #2 by canucklovingbrit](https://freesound.org/people/canucklovingbrit/sounds/110642/), released under CC0 1.0. The bundled MP3 is from [SFX Free](https://sfxfree.com/sound/fs-110642-santa-claus-ho-ho-ho).
+The command bumps the patch version in `package.json` and `package-lock.json` and saves a new ZIP in `releases/`. Pass `-- /path/to/output` to use a different folder. Commit both version files when recording a release in Git.
 
-Tiki Cafe jukebox track: [The Christmas Ukulele by Asepirawan20](https://pixabay.com/music/christmas-the-christmas-ukulele-3531/), used in the game under the [Pixabay Content License](https://pixabay.com/service/terms/).
+## Credits
 
-Christmas Sandcastle concert track: [Holly Jolly Riot by BFCMUSIC](https://pixabay.com/music/christmas-holly-jolly-riot-262184/), used in the game under the [Pixabay Content License](https://pixabay.com/service/terms/).
+- **Van horn.** CC0 1.0. [Santa Ho Ho Ho #2 by canucklovingbrit](https://freesound.org/people/canucklovingbrit/sounds/110642/) · [Bundled MP3 from SFX Free](https://sfxfree.com/sound/fs-110642-santa-claus-ho-ho-ho)
+- **Tiki Cafe jukebox.** [The Christmas Ukulele by Asepirawan20](https://pixabay.com/music/christmas-the-christmas-ukulele-3531/)
+- **Christmas Sandcastle concert.** [Holly Jolly Riot by BFCMUSIC](https://pixabay.com/music/christmas-holly-jolly-riot-262184/)
+- **Interface font.** Pixelify Sans. [Bundled SIL Open Font License](public/licenses/PixelifySans-OFL.txt)
 
-The interface uses Pixelify Sans under the SIL Open Font License. See the [bundled font license](public/licenses/PixelifySans-OFL.txt).
+The jukebox and concert tracks are used under the [Pixabay Content License](https://pixabay.com/service/terms/).
