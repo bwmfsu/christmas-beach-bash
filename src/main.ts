@@ -16,6 +16,13 @@ const intro = $('intro') as HTMLDialogElement;
 const startForm = $('startForm') as HTMLFormElement;
 const snowballDialog = $('snowballGame') as HTMLDialogElement;
 const snowmanPrompt = $('snowmanPrompt') as HTMLButtonElement;
+const notebook = $('notebook') as HTMLDetailsElement;
+const compactProgress = matchMedia('(max-width: 720px), (any-pointer: coarse) and (max-height: 520px)');
+function placeProgressSummary() {
+  $(compactProgress.matches ? 'mobileProgress' : 'progress').prepend($('progressSummary'));
+}
+compactProgress.addEventListener('change', placeProgressSummary);
+placeProgressSummary();
 let snowmanScene: { x: number; y: number } | undefined;
 let started = false;
 const W = 2000, H = 1500;
@@ -112,8 +119,23 @@ function reset(difficulty: string) {
   van.rotation = 0;
   nearest = -1;
   castle = false;
-  typeText('message', 'Find the band and gear. Then hit the stage!', 20);
+  showDrivingObjective();
   render();
+}
+
+function showObjective(title: string, detail: string) {
+  $('objectiveTitle').textContent = title;
+  typeText('message', detail, 20);
+}
+
+function showDrivingObjective() {
+  if (found.size === items.length) showObjective('Next stop', 'Christmas Sandcastle');
+  else if (found.size >= 4 && !extra) showObjective('Jukebox unlocked', 'Next stop: Tiki Cafe');
+  else showObjective('Mission', 'Find the band and gear.');
+}
+
+function showClueSaved(item: number) {
+  showObjective('Clue saved', items[item].split(' • ')[0] + ' · Clue Notebook');
 }
 
 function render() {
@@ -151,11 +173,11 @@ function visit() {
   if (!started || intro.open || snowballDialog.open || done || encounter) return;
   if (castle) {
     if (found.size === items.length) openConcert(true);
-    else typeText('message', 'The stage is waiting. Find all seven missing things first!', 20);
+    else showObjective('Stage locked', 'Find all seven to play the show.');
     return;
   }
   if (nearest < 0) {
-    typeText('message', 'Pull up to a shop first.', 20);
+    showObjective('Investigate', 'Pull up to a shop first.');
     return;
   }
 
@@ -165,6 +187,7 @@ function visit() {
   const item = targets.indexOf(nearest);
   const discovery = item >= 0 && !found.has(item) ? item : null;
   let message: string;
+  const cluesBefore = learned.size;
   if (discovery !== null) {
     found.add(discovery);
     message = discovery < 3
@@ -177,7 +200,18 @@ function visit() {
     extra = true;
     message += ' ' + (found.size >= 4 ? 'The jukebox is ready!' : 'The jukebox needs four discoveries.');
   }
-  typeText('message', message, 20);
+  if (learned.size > cluesBefore) {
+    const item = Array.from(learned.keys()).at(-1)!;
+    showClueSaved(item);
+    notebook.open = false;
+  } else if (found.size === items.length || discovery !== null && found.size === 4) {
+    if (found.size === 4) showObjective('Jukebox unlocked', 'Next stop: Tiki Cafe');
+    else showDrivingObjective();
+  } else if (discovery !== null) {
+    showObjective('Added to the van', items[discovery].split(' • ')[0]);
+  } else {
+    showObjective('Inside', shop.name);
+  }
   render();
   openEncounter(nearest, message, discovery);
 }
@@ -191,8 +225,10 @@ $('hint').onclick = () => {
   hints--;
   const message = items[item] + ' is at ' + stores[targets[item]].name + '.';
   learnClue(item, 'location', message);
-  typeText('message', message, 20);
+  showClueSaved(item);
+  notebook.open = true;
   render();
+  notebook.scrollIntoView({ block: 'nearest' });
 };
 const drivingButtons = document.querySelectorAll<HTMLButtonElement>('[data-dir]');
 const roadButtons = [...drivingButtons, $('visit') as HTMLButtonElement];
@@ -335,7 +371,7 @@ if (dx || dy) {
   snowmanPrompt.hidden = true;
 }nearest=stores.findIndex(s=>Math.hypot(s.px-van.pos.x,s.py-van.pos.y)<60&&Math.abs(s.x-van.pos.x)<140); // paired shops share a street: choose by side
 const candidates=stores.map((s,i)=>({s,i})).filter(({s})=>Math.hypot(s.px-van.pos.x,s.py-van.pos.y)<65);if(candidates.length)nearest=candidates.reduce((a,b)=>Math.abs(a.s.x-van.pos.x)<Math.abs(b.s.x-van.pos.x)?a:b).i;
-castle=van.pos.x>=1650&&van.pos.x<=1750&&van.pos.y>=1220&&van.pos.y<=1290;$('visit').textContent=castle&&found.size===7?'Start concert':'Investigate';$('near').textContent=castle?'Christmas Sandcastle':nearest>=0?stores[nearest].name:'';if(remaining!==Infinity){remaining-=dt;if(remaining<=0){done=true;typeText('message', 'TIME UP! Select New Game to retry.', 20);}}}const frame = Math.floor(performance.now() / 170);
+castle=van.pos.x>=1650&&van.pos.x<=1750&&van.pos.y>=1220&&van.pos.y<=1290;$('visit').textContent=castle&&found.size===7?'Start concert':'Investigate';$('near').textContent=castle?'Christmas Sandcastle':nearest>=0?stores[nearest].name:'';if(remaining!==Infinity){remaining-=dt;if(remaining<=0){done=true;showObjective('Time up!', 'Select New Game to retry.');}}}const frame = Math.floor(performance.now() / 170);
 if (vanFrame !== frame || cargoCount !== found.size) {
   vanFrame = frame;
   cargoCount = found.size;
@@ -350,7 +386,9 @@ const halfHeight = viewHeight / zoom / 2;
 camera.pos = ex.vec(
   Math.max(halfWidth, Math.min(W - halfWidth, van.pos.x)),
   Math.max(halfHeight, Math.min(H - halfHeight, van.pos.y)),
-);$('status').textContent=`Found ${found.size}/7 · ${remaining===Infinity?'No timer':Math.max(0,Math.ceil(remaining))+'s left'}`;});
+);const status = `Found ${found.size}/${items.length} · ${remaining === Infinity ? 'No timer' : Math.max(0, Math.ceil(remaining)) + 's left'}`;
+if ($('status').textContent !== status) $('status').textContent = status;
+});
 let encounter = false;
 const textTimers = new WeakMap<HTMLElement, number>();
 
@@ -397,7 +435,10 @@ function closeEncounter(focus = true) {
   typeText('jukeboxUnlock', '');
   $('dialogueAnnouncement').textContent = '';
   clearInput();
-  if (focus) canvas.focus({ preventScroll: true });
+  if (focus) {
+    if (!done) showDrivingObjective();
+    canvas.focus({ preventScroll: true });
+  }
 }
 
 function playDiscovery() {
@@ -469,7 +510,7 @@ function openConcert(withMusic: boolean) {
   snowmanPrompt.hidden = true;
   clearInput();
   for (const button of roadButtons) button.disabled = true;
-  typeText('message', 'YOU MADE IT! Santa and the Sleighers rock the Christmas Sandcastle!', 20);
+  showObjective('Showtime!', 'Santa and the Sleighers take the stage.');
   $('near').textContent = 'Christmas Sandcastle · Showtime';
   $('shopTitle').textContent = 'Christmas Sandcastle';
   $('speaker').textContent = 'Santa & the Sleighers';
@@ -588,7 +629,7 @@ if (preview === 'sandcastle') {
   van.pos = ex.vec(cafe.px, cafe.py);
   extra = true;
   const welcome = 'Welcome to Tiki Cafe, Santa. The jukebox is ready!';
-  typeText('message', welcome, 20);
+  showObjective('Jukebox unlocked', 'Play it here at Tiki Cafe.');
   render();
   openEncounter(index, welcome, null, true);
 } else {

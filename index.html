@@ -52,18 +52,24 @@
             <button id="visit">Investigate</button>
             <button id="horn">Festive horn</button>
             <p id="near"></p>
-            <a class="mobile-progress-link" href="#progress">Checklist &amp; clues ↓</a>
+            <div id="mobileProgress"></div>
           </div>
         </div>
       </div>
       <aside id="progress" aria-label="Progress and clues">
-        <strong id="status"></strong>
-        <p id="message"></p>
+        <div id="progressSummary">
+          <strong id="status"></strong>
+          <div class="objective">
+            <strong id="objectiveTitle"></strong>
+            <p id="message"></p>
+          </div>
+          <a class="mobile-progress-link" href="#progress">View checklist ↓</a>
+        </div>
         <ul id="checklist"></ul>
         <p class="finish-directions">Found all seven? Take the bottom road east, then turn north to the Sandcastle.</p>
         <button id="hint">Extra hint</button>
         <button id="music" hidden>Play jukebox ♫</button>
-        <details open>
+        <details id="notebook" open>
           <summary>Clue notebook</summary>
           <div id="clues"></div>
           <p id="emptyNotebook" hidden>Talk to shopkeepers to collect clues.</p>
