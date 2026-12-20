@@ -42,14 +42,18 @@
           </section>
         </div>
         <div id="controls" aria-label="Game controls">
-          <button data-dir="left" aria-label="Drive left">←</button>
-          <button data-dir="up" aria-label="Drive up">↑</button>
-          <button data-dir="down" aria-label="Drive down">↓</button>
-          <button data-dir="right" aria-label="Drive right">→</button>
-          <button id="visit">Investigate</button>
-          <button id="horn">Festive horn</button>
-          <p id="near"></p>
-          <a class="mobile-progress-link" href="#progress">Checklist &amp; clues ↓</a>
+          <div id="drivePad" aria-label="Touch steering">
+            <button data-dir="left" aria-label="Drive left">←</button>
+            <button data-dir="up" aria-label="Drive up">↑</button>
+            <button data-dir="down" aria-label="Drive down">↓</button>
+            <button data-dir="right" aria-label="Drive right">→</button>
+          </div>
+          <div class="drive-actions">
+            <button id="visit">Investigate</button>
+            <button id="horn">Festive horn</button>
+            <p id="near"></p>
+            <a class="mobile-progress-link" href="#progress">Checklist &amp; clues ↓</a>
+          </div>
         </div>
       </div>
       <aside id="progress" aria-label="Progress and clues">

@@ -196,7 +196,44 @@ $('hint').onclick = () => {
 };
 const drivingButtons = document.querySelectorAll<HTMLButtonElement>('[data-dir]');
 const roadButtons = [...drivingButtons, $('visit') as HTMLButtonElement];
-for(const b of drivingButtons){const d=b.dataset.dir!;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(d)};b.onpointerup=b.onpointercancel=()=>held.delete(d);}
+const drivePad = $('drivePad');
+let steeringPointer: number | null = null;
+
+function steerFromPointer(event: PointerEvent) {
+  if (event.pointerId !== steeringPointer) return;
+  const bounds = drivePad.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width - .5;
+  const y = (event.clientY - bounds.top) / bounds.height - .5;
+  held.clear();
+  if (Math.max(Math.abs(x), Math.abs(y)) < .13) {
+    drivePad.dataset.direction = '';
+    return;
+  }
+  const direction = Math.abs(x) > Math.abs(y)
+    ? (x < 0 ? 'left' : 'right')
+    : (y < 0 ? 'up' : 'down');
+  held.add(direction);
+  drivePad.dataset.direction = direction;
+}
+
+function stopSteering() {
+  if (steeringPointer === null) return;
+  steeringPointer = null;
+  held.clear();
+  drivePad.dataset.direction = '';
+}
+
+drivePad.onpointerdown = event => {
+  if (steeringPointer !== null || event.button !== 0 || drivingButtons[0].disabled) return;
+  event.preventDefault();
+  steeringPointer = event.pointerId;
+  drivePad.setPointerCapture(event.pointerId);
+  steerFromPointer(event);
+};
+drivePad.onpointermove = steerFromPointer;
+drivePad.onpointerup = drivePad.onpointercancel = drivePad.onlostpointercapture = event => {
+  if (event.pointerId === steeringPointer) stopSteering();
+};
 let audio: AudioContext | undefined;
 const concertTrack = new Audio(concertUrl);
 concertTrack.preload = 'none';
@@ -242,7 +279,7 @@ const canvas = $('screen') as HTMLCanvasElement;
 canvas.tabIndex = 0;
 const keyboardHeld = new Set<string>();
 const movementKeys = new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','KeyE','KeyH']);
-const clearInput = () => { keyboardHeld.clear(); held.clear(); };
+const clearInput = () => { keyboardHeld.clear(); stopSteering(); };
 canvas.addEventListener('pointerdown', () => canvas.focus({preventScroll:true}));
 function revealSnowman(event: MouseEvent) {
   if (!started || intro.open || snowballDialog.open || encounter || done || !snowmanScene) return;

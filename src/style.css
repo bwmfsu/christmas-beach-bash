@@ -82,7 +82,7 @@ button:active:not(:disabled) {
 }
 button:disabled { opacity: .58; cursor: default; }
 #controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
-[data-dir] { touch-action: none; min-width: 38px; }
+.drive-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 #near { color: #9bd9c0; font-weight: 700; }
 summary { cursor: pointer; margin-top: 12px; color: var(--gold); font-weight: 800; text-transform: uppercase; }
 #clues, #notes { font-size: .84rem; }
@@ -400,9 +400,44 @@ kbd { color: #a0edbf; font-weight: 700; }
 .scene-actions #jukebox { --scene-key: #91e6bc; --scene-shadow: #3c736c; }
 .scene-actions #concertMusic { --scene-key: #f98aab; --scene-shadow: #8b416f; }
 .scene-actions button:active:not(:disabled) { box-shadow: inset 2px 2px var(--scene-shadow); }
-#controls [data-dir], #visit { display: none; }
+#drivePad, #visit { display: none; }
 @media (any-pointer: coarse) {
-  #controls [data-dir], #visit { display: inline-block; }
+  #controls { align-items: start; gap: 12px; flex-wrap: nowrap; }
+  #drivePad {
+    display: grid;
+    flex: none;
+    grid: repeat(3, 48px) / repeat(3, 48px);
+    background: #242039;
+    border: 2px solid #9b527c;
+    box-shadow: 2px 3px #151326;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #drivePad button { width: 100%; padding: 0; font-size: 1.25rem; touch-action: none; }
+  #drivePad::after {
+    grid-area: 2 / 2;
+    content: '';
+    margin: 8px;
+    background: #514369;
+    border: 2px solid #835c89;
+    pointer-events: none;
+  }
+  [data-dir="up"] { grid-area: 1 / 2; }
+  [data-dir="left"] { grid-area: 2 / 1; }
+  [data-dir="right"] { grid-area: 2 / 3; }
+  [data-dir="down"] { grid-area: 3 / 2; }
+  #drivePad[data-direction="up"] [data-dir="up"],
+  #drivePad[data-direction="left"] [data-dir="left"],
+  #drivePad[data-direction="right"] [data-dir="right"],
+  #drivePad[data-direction="down"] [data-dir="down"] {
+    background: #9be3c7;
+    box-shadow: inset 2px 2px #47767d;
+    transform: none;
+  }
+  #visit { display: inline-block; }
+  .drive-actions { flex: 1; align-items: flex-start; }
+  #controls .drive-actions button { min-height: 44px; }
 }
 
 #jukeboxUnlock:is(:not(:empty), .is-typing) {
